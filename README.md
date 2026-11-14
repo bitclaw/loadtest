@@ -2,6 +2,9 @@
 
 Load testing CLI for sqlite-saas apps. Supports both Bun-native and k6 test engines.
 
+> Part of [Warpkit](https://warpkit.dev/?utm_source=github&utm_medium=readme), my TypeScript SaaS starter.
+> I'm open for consulting on this kind of work: [bitclaw.com/hire](https://bitclaw.com/hire?utm_source=github&utm_medium=readme).
+
 ## Quick Start
 
 ```bash
