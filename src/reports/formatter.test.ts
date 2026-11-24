@@ -94,11 +94,26 @@ describe('checkThresholds', () => {
     expect(result.violations[0]!.scenario).toContain('Slow endpoint');
   });
 
-  test('given empty scenarios, when checking thresholds, then returns passed', () => {
+  // An empty run used to pass: every endpoint skipped, nothing measured,
+  // "ALL PASSED" reported.
+  test('given empty scenarios, when checking thresholds, then fails', () => {
     const result = checkThresholds(EMPTY_RESULTS, DEFAULT_THRESHOLDS);
 
-    expect(result.passed).toBe(true);
-    expect(result.violations).toEqual([]);
+    expect(result.passed).toBe(false);
+    expect(result.violations).toEqual([
+      { scenario: 'run', metric: 'requests', actual: 0, threshold: 1 }
+    ]);
+  });
+
+  test('given a scenario that sent no requests, when checking thresholds, then fails it', () => {
+    const empty = { ...PASSING_SCENARIO, totalRequests: 0 };
+    const result = checkThresholds(
+      { ...PASSING_RESULTS, scenarios: [empty] },
+      DEFAULT_THRESHOLDS
+    );
+
+    expect(result.passed).toBe(false);
+    expect(result.violations[0]?.metric).toBe('requests');
   });
 
   test('given p95 exactly at threshold, when checking thresholds, then passes', () => {

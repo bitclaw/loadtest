@@ -95,6 +95,31 @@ function mockFetchWithAuth(): void {
 }
 
 describe('runAppLoadTest — sessionCookies / sessionParams', () => {
+  // A cookie-based run with no password env var used to skip every
+  // authenticated endpoint, then pass its thresholds on zero requests.
+  test('given sessionCookies and no email or password set, when running, then the authenticated endpoints still run and fail on a redirect', async () => {
+    mockVerifyFetch();
+    delete process.env.LOADTEST_EMAIL;
+    delete process.env.LOADTEST_PASSWORD;
+
+    const config: AppLoadTestConfig = {
+      ...SAMPLE_CONFIG_WITH_AUTH,
+      sessionCookies: ['session=user_a']
+    };
+
+    await runAppLoadTest(config, 'quick');
+
+    expect(mockRunLoadTest.mock.calls).toHaveLength(2);
+    const authedConfig = mockRunLoadTest.mock.calls[1]![0] as {
+      endpoints: { cookiePool?: string[]; failOnRedirect?: boolean }[];
+    };
+    expect(authedConfig.endpoints.length).toBeGreaterThan(0);
+    for (const ep of authedConfig.endpoints) {
+      expect(ep.cookiePool).toEqual(['session=user_a']);
+      expect(ep.failOnRedirect).toBe(true);
+    }
+  });
+
   test('given sessionCookies, when running authenticated endpoints, then sets cookiePool instead of authenticating a live session', async () => {
     mockVerifyFetch();
     process.env.LOADTEST_EMAIL = 'admin@test.local';

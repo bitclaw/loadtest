@@ -52,8 +52,28 @@ export function formatJson(results, config, tier) {
  */
 export function checkThresholds(results, thresholds) {
     const violations = [];
+    // A run that measured nothing proves nothing: with no scenarios (every
+    // endpoint skipped) or a scenario that sent no requests, there is no
+    // latency or success rate to hold against a threshold.
+    if (results.scenarios.length === 0) {
+        violations.push({
+            scenario: 'run',
+            metric: 'requests',
+            actual: 0,
+            threshold: 1
+        });
+    }
     for (const scenario of results.scenarios) {
         const label = `${scenario.label} @${scenario.concurrency}`;
+        if (scenario.totalRequests === 0) {
+            violations.push({
+                scenario: label,
+                metric: 'requests',
+                actual: 0,
+                threshold: 1
+            });
+            continue;
+        }
         if (scenario.p95 > thresholds.p95MaxMs) {
             violations.push({
                 scenario: label,

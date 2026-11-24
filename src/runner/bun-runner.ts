@@ -102,26 +102,32 @@ export async function runAppLoadTest(
   }
 
   // 2. Authenticated endpoints
+  // Supplied session cookies are credentials enough: requiring a password
+  // too skipped every authenticated endpoint of a cookie-based run, which
+  // then passed its thresholds with zero requests.
+  const hasSessionCookies = (config.sessionCookies?.length ?? 0) > 0;
   if (
     !options.publicOnly &&
-    config.auth &&
+    (config.auth || hasSessionCookies) &&
     config.authenticatedEndpoints.length > 0
   ) {
-    const email =
-      config.auth.credentials?.email ?? process.env[config.auth.emailEnvVar];
-    const password =
-      config.auth.credentials?.password ??
-      process.env[config.auth.passwordEnvVar];
+    const email = config.auth
+      ? (config.auth.credentials?.email ?? process.env[config.auth.emailEnvVar])
+      : undefined;
+    const password = config.auth
+      ? (config.auth.credentials?.password ??
+        process.env[config.auth.passwordEnvVar])
+      : undefined;
 
-    if (!email || !password) {
+    if (!hasSessionCookies && (!email || !password)) {
       console.warn(
         `Skipping ${config.authenticatedEndpoints.length} authenticated endpoint(s) - no credentials provided. ` +
-          `Set ${config.auth.emailEnvVar} and ${config.auth.passwordEnvVar} to include them.`
+          `Set ${config.auth?.emailEnvVar} and ${config.auth?.passwordEnvVar}, or pass sessionCookies, to include them.`
       );
     } else {
       let authedEndpoints: EndpointConfig[];
 
-      if (config.sessionCookies && config.sessionCookies.length > 0) {
+      if (hasSessionCookies && config.sessionCookies) {
         // Per-worker distribution: each concurrent worker gets a distinct cookie.
         // cookiePool is threaded through EndpointConfig down to runScenario,
         // where worker i picks cookiePool[i % cookiePool.length].
@@ -139,6 +145,7 @@ export async function runAppLoadTest(
           );
           return {
             ...ep,
+            failOnRedirect: ep.failOnRedirect ?? true,
             cookiePool: config.sessionCookies,
             ...(pathPool ? { pathPool } : {})
           };
@@ -148,6 +155,8 @@ export async function runAppLoadTest(
         const maxConcurrency = Math.max(...modeConfig.concurrencyLevels);
         const poolSize = Math.max(1, Math.ceil(maxConcurrency / 20));
         signal?.throwIfAborted();
+        if (!config.auth)
+          throw new Error('unreachable: no auth and no session cookies');
         const sessions = await createSessionPool(
           baseUrl,
           config.auth,
@@ -155,6 +164,8 @@ export async function runAppLoadTest(
         );
         authedEndpoints = config.authenticatedEndpoints.map((ep, i) => ({
           ...ep,
+          // An authenticated page that redirects refused the session.
+          failOnRedirect: ep.failOnRedirect ?? true,
           headers: {
             ...ep.headers,
             Cookie: sessions[i % sessions.length]!.cookies
