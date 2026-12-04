@@ -5,7 +5,7 @@
     "": {
       "name": "@bitclaw/loadtest",
       "dependencies": {
-        "@bitclaw/sqlite": "2.3.0",
+        "@bitclaw/sqlite": "2.5.0",
         "commander": "12.1.0",
       },
       "devDependencies": {
@@ -36,7 +36,9 @@
 
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.4.15", "", { "os": "win32", "cpu": "x64" }, "sha512-zBrGq5mx5wwpnow4+2BxUvleDM+GNd4sLbPaMapsSLQLD0NGRCquqPBTgN+7XkUteHvj7M+BstuI8tmnV7+HgQ=="],
 
-    "@bitclaw/sqlite": ["@bitclaw/sqlite@2.3.0", "", {}, "sha512-Q7CwR26Nku/1CEe4qimPOabRY7pcLKyW0ABLTFghHN8mPPK7r9/RYvhK1gfg1j/rNztX63+YX243VzxM9Xc8VA=="],
+    "@bitclaw/mutex": ["@bitclaw/mutex@0.1.1", "", {}, "sha512-7m5sG6rUPzes9A4J1VtnXj22PieKkX5F2xFd0fGS22ePovenTedCcx9kOfleUy4PP1444W+YHZvvaQoc124Pjg=="],
+
+    "@bitclaw/sqlite": ["@bitclaw/sqlite@2.5.0", "", { "dependencies": { "@bitclaw/mutex": "^0.1.0" } }, "sha512-FG6r8vOrf2vwojqHBvAVr9cBB9PLxGQhTfhoG86u3CLMrojNCjrZdUgznwuTa9WlWH1SKh4a7PX6fFbDGxpp4Q=="],
 
     "@emnapi/core": ["@emnapi/core@1.10.0", "", { "dependencies": { "@emnapi/wasi-threads": "1.2.1", "tslib": "^2.4.0" } }, "sha512-yq6OkJ4p82CAfPl0u9mQebQHKPJkY7WrIuk205cTYnYe+k2Z8YBh11FrbRG/H6ihirqcacOgl2BIO8oyMQLeXw=="],
 

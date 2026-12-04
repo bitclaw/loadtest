@@ -48,7 +48,7 @@
   "author": "bitclaw",
   "license": "MIT",
   "dependencies": {
-    "@bitclaw/sqlite": "2.3.0",
+    "@bitclaw/sqlite": "2.5.0",
     "commander": "12.1.0"
   },
   "devDependencies": {
